@@ -10,6 +10,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Every run gets a higher version code, which Google Play requires for each upload.
+      VERSION_CODE: ${{ github.run_number }}
+      # The signed Play bundle is built only once the upload key is stored in the repository secrets.
+      HAS_UPLOAD_KEY: ${{ secrets.UPLOAD_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -28,14 +33,42 @@ jobs:
           name: app-debug
           path: app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Publish APK as the "latest" release
+      - name: Build signed bundle for Google Play
+        if: env.HAS_UPLOAD_KEY == 'true'
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload-key.jks"
+          export UPLOAD_KEYSTORE_FILE="$RUNNER_TEMP/upload-key.jks"
+          ./gradlew :app:bundleRelease --stacktrace
+          rm "$RUNNER_TEMP/upload-key.jks"
+          cp app/build/outputs/bundle/release/app-release.aab park-ride-krk.aab
+
+      - name: Build release bundle (unsigned check, add the upload key secrets to get a Play bundle)
+        if: env.HAS_UPLOAD_KEY != 'true'
+        run: ./gradlew :app:bundleRelease --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_UPLOAD_KEY == 'true'
+        with:
+          name: app-release-bundle
+          path: park-ride-krk.aab
+
+      - name: Publish APK (and Play bundle) as the "latest" release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk park-ride-krk.apk
+          files="park-ride-krk.apk"
+          notes="Built from ${GITHUB_SHA}, version code ${VERSION_CODE}. Download park-ride-krk.apk on your phone and open it to install."
+          if [ -f park-ride-krk.aab ]; then
+            files="$files park-ride-krk.aab"
+            notes="$notes park-ride-krk.aab is the signed bundle to upload to Google Play Console."
+          fi
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest park-ride-krk.apk \
+          gh release create latest $files \
             --target "$GITHUB_SHA" \
             --prerelease \
             --title "Latest build (${GITHUB_REF_NAME})" \
-            --notes "Built from ${GITHUB_SHA}. Download park-ride-krk.apk on your phone and open it to install."
+            --notes "$notes"

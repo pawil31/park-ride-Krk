@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debug builds have their own package name, so they get their own label next to the Play version. -->
+    <string name="app_name" translatable="false">P+R Kraków (debug)</string>
+</resources>
