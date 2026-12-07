@@ -10,4 +10,7 @@
     <string name="other_parkings">Other car parks</string>
     <string name="load_error">Could not load ZTP data: %1$s</string>
     <string name="no_content">The ZTP page returned no content</string>
+    <string name="loading_page" translatable="false">Wczytywanie wolnych miejsc P+R…</string>
+    <string name="page_load_failed" translatable="false">Nie udało się wczytać strony ZTP. Sprawdź połączenie z internetem.</string>
+    <string name="retry" translatable="false">Spróbuj ponownie</string>
 </resources>
