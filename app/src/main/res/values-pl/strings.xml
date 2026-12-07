@@ -7,4 +7,7 @@
     <string name="other_parkings">Pozostałe parkingi</string>
     <string name="load_error">Nie udało się pobrać danych ZTP: %1$s</string>
     <string name="no_content">Strona ZTP nie zwróciła treści</string>
+    <string name="loading_page">Wczytywanie wolnych miejsc P+R…</string>
+    <string name="page_load_failed">Nie udało się wczytać strony ZTP. Sprawdź połączenie z internetem.</string>
+    <string name="retry">Spróbuj ponownie</string>
 </resources>

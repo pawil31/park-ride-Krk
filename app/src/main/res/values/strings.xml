@@ -10,4 +10,7 @@
     <string name="other_parkings">Other car parks</string>
     <string name="load_error">Could not load ZTP data: %1$s</string>
     <string name="no_content">The ZTP page returned no content</string>
+    <string name="loading_page">Loading P+R availability…</string>
+    <string name="page_load_failed">Could not load the ZTP page. Check your internet connection.</string>
+    <string name="retry">Retry</string>
 </resources>

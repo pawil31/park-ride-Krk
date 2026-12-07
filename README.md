@@ -8,7 +8,10 @@ published by ZTP at <https://ztp.krakow.pl/parkingi-pr/sprawdz-wolne-miejsca-pr>
   screen is open. The button in the top corner shows the time of the last update; tap it to refresh
   now.
 - **Phone screen:** the ZTP page itself, with the site header, footer and menus hidden, reloaded
-  every minute.
+  every minute. A loader is shown until the first page is ready (each load is revealed only after
+  the header and footer are hidden); later refreshes keep the page visible with a thin progress bar
+  at the top. If the page can't be loaded (e.g. no network), it shows an error with a **Retry**
+  button, and the next automatic refresh tries again too.
 
 Android Auto does not let apps show web pages, so the car screen can't embed the website. Instead
 the app downloads the page and reads each car park card (`p.fw-bold` name, `Wolnych: N`, progress
